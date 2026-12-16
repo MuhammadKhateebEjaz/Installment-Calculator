@@ -1,28 +1,30 @@
 
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
 const priceInput = $("price");
 const planType = $("planType");
 
-let logoData = null;
-let photoData = [];
+// FIXED COMPANY ASSETS
+const COMPANY_LOGO = "assets/nova-logo.webp";
+const DEFAULT_PICTURE = "assets/sample-car.webp";
 
-const money = (n) =>
-    "PKR " + Math.round(n).toLocaleString("en-PK");
+// OPTIONAL CLIENT PHOTOS
+let optionalPhotos = [];
 
+// ===================================
 // AMOUNT IN WORDS
+// ===================================
 
 function amountWords(value) {
 
     let n = Math.floor(Number(value));
 
     if (!Number.isSafeInteger(n) || n < 0)
-        return "Enter a valid amount.";
+        return "Enter a valid amount";
 
-    if (n === 0)
-        return "Zero Rupees Only";
+    if (n === 0) return "Zero Rupees Only";
 
-    const one = [
+    const ones = [
         "", "One", "Two", "Three", "Four",
         "Five", "Six", "Seven", "Eight", "Nine",
         "Ten", "Eleven", "Twelve", "Thirteen",
@@ -30,25 +32,26 @@ function amountWords(value) {
         "Seventeen", "Eighteen", "Nineteen"
     ];
 
-    const ten = [
+    const tens = [
         "", "", "Twenty", "Thirty", "Forty",
         "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"
     ];
 
-    function underThousand(x) {
+    function convert(num) {
 
-        if (x < 20) return one[x];
+        if (num < 20) return ones[num];
 
-        if (x < 100)
-            return ten[Math.floor(x / 10)] +
-                (x % 10 ? " " + one[x % 10] : "");
+        if (num < 100) {
+            return tens[Math.floor(num / 10)] +
+                (num % 10 ? " " + ones[num % 10] : "");
+        }
 
-        return one[Math.floor(x / 100)] +
+        return ones[Math.floor(num / 100)] +
             " Hundred" +
-            (x % 100 ? " " + underThousand(x % 100) : "");
+            (num % 100 ? " " + convert(num % 100) : "");
     }
 
-    const scales = [
+    const units = [
         [1000000000, "Arab"],
         [10000000, "Crore"],
         [100000, "Lakh"],
@@ -56,24 +59,25 @@ function amountWords(value) {
         [1, ""]
     ];
 
-    const parts = [];
+    const result = [];
 
-    for (const [size, name] of scales) {
+    for (const [value, name] of units) {
 
-        if (n >= size) {
+        if (n >= value) {
 
-            const count = Math.floor(n / size);
+            const count = Math.floor(n / value);
 
-            parts.push(
-                underThousand(count) + (name ? " " + name : "")
+            result.push(
+                convert(count) + (name ? " " + name : "")
             );
 
-            n %= size;
+            n %= value;
         }
     }
 
-    return parts.join(" ") + " Rupees Only";
+    return result.join(" ") + " Rupees Only";
 }
+
 
 // LIVE AMOUNT WORDS
 
@@ -86,23 +90,30 @@ priceInput.addEventListener("input", () => {
 
 });
 
-// PLAN SETTINGS
+
+// ===================================
+// VEHICLE / PROPERTY SETTINGS
+// ===================================
 
 function setupPeriods() {
 
     const vehicle = planType.value === "vehicle";
 
     $("itemLabel").firstChild.textContent =
-        vehicle ? "Vehicle / Model" : "Property / Project";
+        vehicle ? "Vehicle Model" : "Property / Project";
 
-    $("priceLabel").firstChild.textContent =
+    $("priceLabel").textContent =
         vehicle ? "Vehicle Price (PKR)" : "Property Price (PKR)";
 
     $("profitRate").value = vehicle ? 8 : 7;
 
-    $("years").innerHTML = "";
+    const years = $("years");
 
-    for (let i = 1; i <= (vehicle ? 7 : 20); i++) {
+    years.innerHTML = "";
+
+    const maximum = vehicle ? 7 : 20;
+
+    for (let i = 1; i <= maximum; i++) {
 
         const option = document.createElement("option");
 
@@ -111,7 +122,7 @@ function setupPeriods() {
         option.textContent =
             `${i} ${i === 1 ? "Year" : "Years"}`;
 
-        $("years").appendChild(option);
+        years.appendChild(option);
     }
 }
 
@@ -119,7 +130,10 @@ planType.addEventListener("change", setupPeriods);
 
 setupPeriods();
 
-// FILE UPLOAD
+
+// ===================================
+// OPTIONAL PHOTO UPLOAD
+// ===================================
 
 function readFile(file) {
 
@@ -135,40 +149,76 @@ function readFile(file) {
     });
 }
 
-// LOGO UPLOAD
 
-$("logoUpload").addEventListener("change", async (e) => {
+$("photoUpload").addEventListener("change", async event => {
 
-    const file = e.target.files[0];
+    const files = Array.from(event.target.files);
 
-    if (!file) return;
+    if (files.length > 4) {
+        alert("Maximum 4 photos allowed.");
+    }
 
-    logoData = await readFile(file);
+    const selected = files.slice(0, 4);
 
-    $("estimateLogo").src = logoData;
+    try {
+
+        optionalPhotos = await Promise.all(
+            selected.map(readFile)
+        );
+
+        $("photoStatus").textContent =
+            optionalPhotos.length
+            ? `${optionalPhotos.length} optional photo(s) selected.`
+            : "Default company picture will be used.";
+
+    } catch (error) {
+
+        alert("Unable to load selected photos.");
+
+        optionalPhotos = [];
+    }
 });
 
-// PHOTO UPLOAD
 
-$("photoUpload").addEventListener("change", async (e) => {
+// ===================================
+// DISPLAY PHOTOS
+// ===================================
 
-    const files = Array.from(e.target.files).slice(0, 4);
+function displayPhotos() {
 
-    photoData = await Promise.all(files.map(readFile));
+    const gallery = $("photoGallery");
 
-    $("photoCount").textContent =
-        photoData.length
-        ? `${photoData.length} photo(s) selected.`
-        : "No additional photos selected.";
-});
+    gallery.innerHTML = "";
 
-// CALCULATE
+    // If optional photos exist, use those.
+    // Otherwise use the permanent default picture.
+
+    const photos = optionalPhotos.length
+        ? optionalPhotos
+        : [DEFAULT_PICTURE];
+
+    photos.forEach(source => {
+
+        const img = document.createElement("img");
+
+        img.src = source;
+
+        img.alt = "Vehicle / Property";
+
+        gallery.appendChild(img);
+    });
+}
+
+
+// ===================================
+// CALCULATE INSTALLMENT
+// ===================================
 
 function calculate() {
 
     const price = Number(priceInput.value);
 
-    const downPct = Number($("downPercent").value);
+    const downPercent = Number($("downPercent").value);
 
     const rate = Number($("profitRate").value);
 
@@ -176,52 +226,64 @@ function calculate() {
 
     const item = $("itemName").value.trim();
 
-    if (!Number.isFinite(price) || price <= 0)
-        return alert("Please enter a valid price.");
+    if (!Number.isFinite(price) || price <= 0) {
+        alert("Please enter a valid price.");
+        return;
+    }
 
-    if (!Number.isFinite(downPct) || downPct < 0 || downPct > 100)
-        return alert("Down payment must be between 0 and 100.");
+    if (!Number.isFinite(downPercent) ||
+        downPercent < 0 || downPercent > 100) {
 
-    if (!Number.isFinite(rate) || rate < 0 || rate > 100)
-        return alert("Please enter a valid annual profit rate.");
+        alert("Down payment must be between 0 and 100.");
+        return;
+    }
+
+    if (!Number.isFinite(rate) || rate < 0 || rate > 100) {
+        alert("Please enter a valid profit rate.");
+        return;
+    }
 
     // DOWN PAYMENT
 
-    const down = price * downPct / 100;
+    const downPayment = price * downPercent / 100;
 
     // FINANCED AMOUNT
 
-    const finance = price - down;
+    const financed = price - downPayment;
 
-    const principalYear = finance / years;
+    const yearlyPrincipal = financed / years;
 
-    let outstanding = finance;
+    let outstanding = financed;
 
     let totalProfit = 0;
 
-    const body = $("scheduleBody");
+    const scheduleBody = $("scheduleBody");
 
-    body.innerHTML = "";
+    scheduleBody.innerHTML = "";
 
-    // REDUCING BALANCE SCHEDULE
+    // YEARLY REDUCING BALANCE PROFIT
 
-    for (let y = 1; y <= years; y++) {
+    for (let year = 1; year <= years; year++) {
 
         const profit = outstanding * rate / 100;
 
-        const yearly = principalYear + profit;
+        const yearlyPayable = yearlyPrincipal + profit;
 
         totalProfit += profit;
 
+        const monthlyInstallment = yearlyPayable / 12;
+
         const tr = document.createElement("tr");
 
-        [
-            `Year ${y}`,
-            money(principalYear),
+        const values = [
+            `Year ${year}`,
+            money(yearlyPrincipal),
             money(profit),
-            money(yearly),
-            money(yearly / 12)
-        ].forEach(value => {
+            money(yearlyPayable),
+            money(monthlyInstallment)
+        ];
+
+        values.forEach(value => {
 
             const td = document.createElement("td");
 
@@ -230,16 +292,18 @@ function calculate() {
             tr.appendChild(td);
         });
 
-        body.appendChild(tr);
+        scheduleBody.appendChild(tr);
 
-        outstanding -= principalYear;
+        outstanding -= yearlyPrincipal;
     }
 
-    // TOTALS
+    // TOTAL CALCULATION
 
-    const payable = finance + totalProfit;
+    const totalPrincipal = financed;
 
-    const grand = down + payable;
+    const payableWithProfit = financed + totalProfit;
+
+    const grandTotal = downPayment + payableWithProfit;
 
     // CLIENT DETAILS
 
@@ -267,55 +331,39 @@ function calculate() {
         ? (planType.value === "vehicle" ? "Vehicle: " : "Property: ") + item
         : "";
 
-    // LOGO
+    // PERMANENT COMPANY LOGO
 
-    $("estimateLogo").src =
-        logoData || "assets/nova-logo.webp";
+    $("estimateLogo").src = COMPANY_LOGO;
 
-    // AMOUNTS
+    // FINANCIAL DETAILS
 
     $("outPrice").textContent = money(price);
 
-    $("outFinance").textContent = money(finance);
+    $("outFinance").textContent = money(financed);
 
-    $("outDown").textContent = money(down);
+    $("outDown").textContent = money(downPayment);
 
-    $("outDownPercent").textContent = downPct;
+    $("outDownPercent").textContent = downPercent;
 
     $("outRate").textContent = `${rate}% (${years}-Year Period)`;
 
     $("outYears").textContent = years;
 
-    $("outPrincipal").textContent = money(finance);
+    $("outPrincipal").textContent = money(totalPrincipal);
 
     $("outProfit").textContent = money(totalProfit);
 
-    $("outPayable").textContent = money(payable);
+    $("outPayable").textContent = money(payableWithProfit);
 
-    $("outDownTotal").textContent = money(down);
+    $("outDownTotal").textContent = money(downPayment);
 
-    $("outGrand").textContent = money(grand);
+    $("outGrand").textContent = money(grandTotal);
 
-    // VEHICLE PHOTOS
+    // OPTIONAL OR DEFAULT PHOTOS
 
-    const gallery = $("photoGallery");
+    displayPhotos();
 
-    gallery.innerHTML = "";
-
-    const photos = photoData.length
-        ? photoData
-        : ["assets/sample-car.webp"];
-
-    photos.slice(0, 4).forEach(src => {
-
-        const img = document.createElement("img");
-
-        img.src = src;
-
-        img.alt = "Client vehicle or property photo";
-
-        gallery.appendChild(img);
-    });
+    // SHOW RESULT
 
     $("previewWrap").hidden = false;
 
@@ -325,69 +373,128 @@ function calculate() {
     });
 }
 
+
+// MONEY FORMAT
+
+function money(amount) {
+
+    return "PKR " +
+        Math.round(amount).toLocaleString("en-PK");
+}
+
+
+// ===================================
 // RESET
+// ===================================
 
 $("calculateBtn").addEventListener("click", calculate);
 
 $("resetBtn").addEventListener("click", () => {
 
-    [
-        "clientName",
-        "croName",
-        "dealerName",
-        "itemName",
-        "price"
-    ].forEach(id => $(id).value = "");
+    $("clientName").value = "";
+
+    $("croName").value = "";
+
+    $("dealerName").value = "";
+
+    $("itemName").value = "";
+
+    $("price").value = "";
+
+    $("priceWords").textContent =
+        "Amount in words will appear here.";
 
     $("downPercent").value = 20;
 
-    photoData = [];
-
-    logoData = null;
+    optionalPhotos = [];
 
     $("photoUpload").value = "";
 
-    $("logoUpload").value = "";
-
-    $("photoCount").textContent = "No additional photos selected.";
-
-    $("priceWords").textContent = "Amount in words will appear here.";
+    $("photoStatus").textContent =
+        "Default company picture will be used.";
 
     $("previewWrap").hidden = true;
 
     setupPeriods();
+
 });
 
-// CREATE ESTIMATE IMAGE
 
-async function renderEstimateCanvas() {
+// ===================================
+// WAIT FOR ALL ESTIMATE IMAGES
+// ===================================
 
-    if ($("previewWrap").hidden)
-        throw new Error("Calculate the plan first.");
+async function waitForImages(container) {
 
-    if (typeof html2canvas === "undefined")
-        throw new Error("Image library could not load. Check internet.");
+    const images = Array.from(container.querySelectorAll("img"));
+
+    await Promise.all(images.map(img => {
+
+        if (img.complete && img.naturalWidth > 0) {
+            return Promise.resolve();
+        }
+
+        return new Promise((resolve, reject) => {
+
+            img.onload = resolve;
+
+            img.onerror = () => reject(
+                new Error("An estimate image could not be loaded.")
+            );
+        });
+    }));
+}
+
+
+// ===================================
+// CREATE ESTIMATE CANVAS
+// ===================================
+
+async function createCanvas() {
+
+    if ($("previewWrap").hidden) {
+        throw new Error("Please calculate the installment first.");
+    }
+
+    if (typeof html2canvas === "undefined") {
+        throw new Error("Image library not loaded. Check internet.");
+    }
+
+    // Make sure the permanent logo is used.
+
+    $("estimateLogo").src = COMPANY_LOGO;
+
+    await waitForImages($("estimate"));
 
     return await html2canvas($("estimate"), {
+
         scale: 2,
+
         backgroundColor: "#ffffff",
-        useCORS: true
+
+        useCORS: true,
+
+        logging: false
+
     });
 }
 
-// DOWNLOAD PNG
+
+// ===================================
+// DOWNLOAD IMAGE - PNG
+// ===================================
 
 $("imageBtn").addEventListener("click", async () => {
 
-    const btn = $("imageBtn");
+    const button = $("imageBtn");
 
     try {
 
-        btn.disabled = true;
+        button.disabled = true;
 
-        btn.textContent = "Preparing image...";
+        button.textContent = "Creating Image...";
 
-        const canvas = await renderEstimateCanvas();
+        const canvas = await createCanvas();
 
         const link = document.createElement("a");
 
@@ -397,77 +504,108 @@ $("imageBtn").addEventListener("click", async () => {
 
         link.click();
 
-    } catch (err) {
+    } catch (error) {
 
-        alert(err.message || "Image export failed.");
+        alert(error.message || "Image download failed.");
+
+        console.error(error);
 
     } finally {
 
-        btn.disabled = false;
+        button.disabled = false;
 
-        btn.textContent = "Download Image (PNG)";
+        button.textContent = "Download Image";
     }
+
 });
 
+
+// ===================================
 // DOWNLOAD PDF
+// ===================================
 
 $("pdfBtn").addEventListener("click", async () => {
 
-    const btn = $("pdfBtn");
+    const button = $("pdfBtn");
 
     try {
 
-        btn.disabled = true;
+        button.disabled = true;
 
-        btn.textContent = "Preparing PDF...";
+        button.textContent = "Creating PDF...";
 
-        const canvas = await renderEstimateCanvas();
+        const canvas = await createCanvas();
 
-        if (!window.jspdf)
-            throw new Error("PDF library could not load. Check internet.");
+        if (!window.jspdf) {
+            throw new Error("PDF library not loaded. Check internet.");
+        }
 
         const { jsPDF } = window.jspdf;
 
         const pdf = new jsPDF({
+
             orientation: "landscape",
+
             unit: "mm",
+
             format: "a4"
+
         });
 
         const margin = 7;
 
-        const pageW = pdf.internal.pageSize.getWidth() - margin * 2;
+        const pageWidth =
+            pdf.internal.pageSize.getWidth() - margin * 2;
 
-        const pageH = pdf.internal.pageSize.getHeight() - margin * 2;
+        const pageHeight =
+            pdf.internal.pageSize.getHeight() - margin * 2;
+
+        // Fit complete estimate on one landscape page.
 
         const scale = Math.min(
-            pageW / canvas.width,
-            pageH / canvas.height
+            pageWidth / canvas.width,
+            pageHeight / canvas.height
         );
 
-        const w = canvas.width * scale;
+        const width = canvas.width * scale;
 
-        const h = canvas.height * scale;
+        const height = canvas.height * scale;
+
+        const x =
+            (pdf.internal.pageSize.getWidth() - width) / 2;
+
+        const y =
+            (pdf.internal.pageSize.getHeight() - height) / 2;
 
         pdf.addImage(
+
             canvas.toDataURL("image/png"),
+
             "PNG",
-            (pdf.internal.pageSize.getWidth() - w) / 2,
-            (pdf.internal.pageSize.getHeight() - h) / 2,
-            w,
-            h
+
+            x,
+
+            y,
+
+            width,
+
+            height
+
         );
 
         pdf.save("Nova-Installment-Estimate.pdf");
 
-    } catch (err) {
+    } catch (error) {
 
-        alert(err.message || "PDF export failed.");
+        alert(error.message || "PDF download failed.");
+
+        console.error(error);
 
     } finally {
 
-        btn.disabled = false;
+        button.disabled = false;
 
-        btn.textContent = "Download PDF";
+        button.textContent = "Download PDF";
     }
+
 });
