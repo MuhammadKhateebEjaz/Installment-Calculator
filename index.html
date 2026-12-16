@@ -2,159 +2,230 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vehicle Installment Calculator</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nova Prestige Empire | Installment Estimate</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-<main class="calculator">
-
-    <header class="header">
-        <h1 id="pageTitle">Vehicle Installment Calculator</h1>
-        <p id="pageSubtitle">
-            Calculate vehicle installments, profit and total payable amount.
-        </p>
+  <main class="app">
+    <header class="app-heading">
+      <div>
+        <span class="eyebrow">NOVA PRESTIGE EMPIRE PVT. LTD.</span>
+        <h1>Installment Plan Calculator</h1>
+        <p>Prepare a branded vehicle or property installment estimate.</p>
+      </div>
     </header>
 
-    <section class="content">
+    <section class="editor">
+      <h2>Client &amp; Plan Details</h2>
 
-        <div class="fields">
+      <div class="form-grid">
+        <label>Client Name
+          <input id="clientName" type="text" placeholder="Enter client name">
+        </label>
 
-            <div class="field">
-                <label>Plan Type</label>
-                <select id="planType">
-                    <option value="vehicle">Vehicle</option>
-                    <option value="property">Property</option>
-                </select>
-            </div>
+        <label>CRO Name
+          <input id="croName" type="text" placeholder="Enter CRO name">
+        </label>
 
-            <div class="field">
-                <label id="priceLabel">Vehicle Price (PKR)</label>
-                <input type="number" id="price" value="400000" min="1">
-            </div>
+        <label>Dealer Name
+          <input id="dealerName" type="text" placeholder="Enter dealer name">
+        </label>
 
-            <div class="field">
-                <label>Down Payment (%)</label>
-                <input type="number" id="down" value="20" min="0" max="100">
-            </div>
+        <label>Plan Type
+          <select id="planType">
+            <option value="vehicle">Vehicle Installment</option>
+            <option value="property">Property Installment</option>
+          </select>
+        </label>
 
-            <div class="field">
-                <label>Annual Profit Rate (%)</label>
-                <input type="number" id="rate" value="8" min="0" max="100">
-                <small>Editable: 5%, 7%, 8% etc.</small>
-            </div>
+        <label id="itemLabel">Vehicle / Model
+          <input id="itemName" type="text" placeholder="Honda Civic Rebirth 2015">
+        </label>
 
-            <div class="field">
-                <label>Installment Period</label>
-                <select id="years"></select>
-                <small id="periodHint">Select your installment duration</small>
-            </div>
+        <label id="priceLabel">Vehicle Price (PKR)
+          <input id="price" type="number" min="1" placeholder="3000000">
+          <small class="words" id="priceWords">Amount in words will appear here.</small>
+        </label>
 
+        <label>Down Payment (%)
+          <input id="downPercent" type="number" min="0" max="100" value="20">
+        </label>
+
+        <label>Annual Profit Rate (%)
+          <input id="profitRate" type="number" min="0" max="100" value="8">
+        </label>
+
+        <label>Installment Period
+          <select id="years"></select>
+        </label>
+      </div>
+
+      <div class="upload-area">
+        <div>
+          <h3>Company Logo</h3>
+          <p>Default Nova logo is included. You can replace it.</p>
+          <input id="logoUpload" type="file" accept="image/*">
         </div>
 
-        <button class="calculate-btn" id="calculateBtn">
-            Calculate Installment
-        </button>
-
-        <section id="output" hidden>
-
-            <div class="summary">
-
-                <div class="summary-card">
-                    <small id="summaryPriceLabel">Vehicle Price</small>
-                    <strong id="summaryPrice">PKR 0</strong>
-                </div>
-
-                <div class="summary-card">
-                    <small>Down Payment</small>
-                    <strong id="summaryDown">PKR 0</strong>
-                </div>
-
-                <div class="summary-card">
-                    <small>Amount Financed</small>
-                    <strong id="summaryFinance">PKR 0</strong>
-                </div>
-
-                <div class="summary-card">
-                    <small>Fixed Profit Rate</small>
-                    <strong id="summaryRate">8%</strong>
-                </div>
-
-            </div>
-
-            <h2>Installment Schedule</h2>
-
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Year</th>
-                            <th>Principal</th>
-                            <th>Profit</th>
-                            <th>Yearly Payable</th>
-                            <th>Monthly Installment</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="scheduleBody"></tbody>
-                </table>
-            </div>
-
-            <div class="totals">
-
-                <div>
-                    <span>Total Principal in Installments</span>
-                    <b id="totalPrincipal">PKR 0</b>
-                </div>
-
-                <div>
-                    <span>Total Profit</span>
-                    <b id="totalProfit">PKR 0</b>
-                </div>
-
-                <div>
-                    <span>Payable Amount With Profit</span>
-                    <b id="payableWithProfit">PKR 0</b>
-                </div>
-
-                <div>
-                    <span>Down Payment</span>
-                    <b id="totalDown">PKR 0</b>
-                </div>
-
-                <div class="grand">
-                    <span>Grand Total</span>
-                    <b id="grandTotal">PKR 0</b>
-                </div>
-
-            </div>
-
-            <div class="actions">
-                <button id="printBtn" class="print-btn">
-                    Print / Save Estimate
-                </button>
-
-                <button id="resetBtn" class="reset-btn">
-                    Reset Calculator
-                </button>
-            </div>
-
-        </section>
-
-        <div class="satisfaction">
-            " Our First Priority Is Our Customers Satisfaction "
+        <div>
+          <h3>Vehicle / Property Photos (up to 4)</h3>
+          <p>Upload photos for your estimate.</p>
+          <input id="photoUpload" type="file" accept="image/*" multiple>
+          <small id="photoCount">No additional photos selected.</small>
         </div>
+      </div>
 
-        <footer>
-            Developed by <strong>M.Khateeb Ejaz</strong>
-        </footer>
+      <div class="editor-actions">
+        <button id="calculateBtn" class="primary">Calculate &amp; Preview</button>
+        <button id="resetBtn" class="secondary">Reset</button>
+      </div>
 
+      <p class="help-note">
+        Exported image and PDF contain only the branded estimate sheet.
+      </p>
     </section>
-</main>
 
-<script src="script.js"></script>
+    <section class="preview-wrap" id="previewWrap" hidden>
+
+      <div class="preview-toolbar">
+        <div>
+          <h2>Estimate Preview</h2>
+          <p>Review details before saving.</p>
+        </div>
+
+        <div class="export-actions">
+          <button id="imageBtn" class="primary">Download Image (PNG)</button>
+          <button id="pdfBtn" class="pdf">Download PDF</button>
+        </div>
+      </div>
+
+      <article id="estimate" class="estimate">
+
+        <div class="brand-header">
+          <img id="estimateLogo" src="assets/nova-logo.webp" alt="Nova Logo">
+
+          <div class="brand-copy">
+            <div class="company-name">
+              <span>NOVA</span> PRESTIGE <span>EMPIRE</span>
+            </div>
+            <div class="company-type">PRIVATE LIMITED</div>
+            <div class="tagline">BUILDING A GREATER TOMORROW.</div>
+          </div>
+        </div>
+
+        <div class="people-heading">CLIENT &amp; EXECUTIVE INFO</div>
+
+        <div class="people-row">
+          <div><b>CLIENT NAME:</b> <span id="outClient">—</span></div>
+          <div><b>CRO NAME:</b> <span id="outCro">—</span></div>
+          <div><b>DEALER NAME:</b> <span id="outDealer">—</span></div>
+        </div>
+
+        <h1 class="estimate-title" id="outTitle">
+          VEHICLE INSTALLMENT CALCULATOR
+        </h1>
+
+        <p class="estimate-subtitle">
+          Calculate installments, profit and total payable amount.
+        </p>
+
+        <p class="item-line" id="outItem"></p>
+
+        <div class="quick-facts">
+
+          <div class="fact-label">Vehicle Price</div>
+          <div class="fact-value" id="outPrice">PKR 0</div>
+
+          <div class="fact-label">Amount Financed</div>
+          <div class="fact-value" id="outFinance">PKR 0</div>
+
+          <div class="fact-label">
+            Down Payment (<span id="outDownPercent">20</span>%)
+          </div>
+          <div class="fact-value" id="outDown">PKR 0</div>
+
+          <div class="fact-label">Annual Profit Rate (Fixed)</div>
+          <div class="fact-value" id="outRate">8%</div>
+
+        </div>
+
+        <div class="schedule-heading">
+          INSTALLMENT SCHEDULE (<span id="outYears">1</span> YEARS)
+        </div>
+
+        <div class="schedule-scroll">
+          <table class="schedule">
+            <thead>
+              <tr>
+                <th>Year</th>
+                <th>Principal</th>
+                <th>Profit</th>
+                <th>Yearly Payable</th>
+                <th>Monthly Installment</th>
+              </tr>
+            </thead>
+            <tbody id="scheduleBody"></tbody>
+          </table>
+        </div>
+
+        <div class="bottom-grid">
+
+          <div class="photo-gallery" id="photoGallery">
+            <img src="assets/sample-car.webp" alt="Vehicle">
+          </div>
+
+          <div class="totals">
+            <div>
+              <span>Total Principal in Installments</span>
+              <b id="outPrincipal">PKR 0</b>
+            </div>
+
+            <div>
+              <span>Total Profit</span>
+              <b id="outProfit">PKR 0</b>
+            </div>
+
+            <div>
+              <span>Payable Amount With Profit</span>
+              <b id="outPayable">PKR 0</b>
+            </div>
+
+            <div>
+              <span>Down Payment</span>
+              <b id="outDownTotal">PKR 0</b>
+            </div>
+
+            <div class="grand">
+              <span>GRAND TOTAL</span>
+              <b id="outGrand">PKR 0</b>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="estimate-footer">
+          Our First Priority Is Our Customers Satisfaction
+        </div>
+
+        <div class="estimate-credit">
+          Nova Prestige Empire Pvt. Ltd. · Prepared by
+          <span id="outPreparedBy">—</span>
+        </div>
+
+        <p class="disclaimer">
+          This is an estimated payment plan. Final figures, applicable
+          charges and approval are subject to written confirmation.
+        </p>
+
+      </article>
+    </section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="script.js"></script>
 
 </body>
 </html>
