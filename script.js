@@ -6,7 +6,7 @@ const planType = $("planType");
 
 // FIXED COMPANY ASSETS
 const COMPANY_LOGO = "./logo.png";
-const DEFAULT_PICTURE = "./new year offer markup.jpeg";
+const DEFAULT_PICTURE = "./default-car.jpg";
 
 // OPTIONAL CLIENT PHOTOS
 let optionalPhotos = [];
