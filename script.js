@@ -5,8 +5,8 @@ const priceInput = $("price");
 const planType = $("planType");
 
 // FIXED COMPANY ASSETS
-const COMPANY_LOGO = "assets/nova-logo.webp";
-const DEFAULT_PICTURE = "assets/sample-car.webp";
+const COMPANY_LOGO = "./logo.png";
+const DEFAULT_PICTURE = "./new year offer markup.jpeg";
 
 // OPTIONAL CLIENT PHOTOS
 let optionalPhotos = [];
