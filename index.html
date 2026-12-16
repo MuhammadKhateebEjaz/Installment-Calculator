@@ -4,80 +4,52 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Nova Prestige Empire - Installment Calculator</title>
-
-    <!-- CSS File -->
+    <title>Vehicle Installment Calculator</title>
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-<div class="container">
+<main class="calculator">
 
-    <!-- HEADER -->
     <header class="header">
-
-        <div class="brand">
-            NOVA PRESTIGE EMPIRE PVT. LTD.
-        </div>
-
-        <h1>Installment Estimate Calculator</h1>
-
-        <p>
-            Calculate your down payment, annual profit,
-            monthly installment and total payable amount.
+        <h1 id="pageTitle">Vehicle Installment Calculator</h1>
+        <p id="pageSubtitle">
+            Calculate vehicle installments, profit and total payable amount.
         </p>
-
     </header>
 
-    <!-- CALCULATOR -->
-    <main class="calculator">
+    <section class="content">
 
-        <div class="grid">
+        <div class="fields">
 
             <div class="field">
-                <label for="planType">Plan Type</label>
-
+                <label>Plan Type</label>
                 <select id="planType">
-                    <option value="vehicle">Vehicle Installment</option>
-                    <option value="property">Property Installment</option>
+                    <option value="vehicle">Vehicle</option>
+                    <option value="property">Property</option>
                 </select>
             </div>
 
             <div class="field">
-                <label for="price">Total Price (PKR)</label>
-
-                <input type="number" id="price"
-                    placeholder="e.g. 4000000" min="1">
+                <label id="priceLabel">Vehicle Price (PKR)</label>
+                <input type="number" id="price" value="400000" min="1">
             </div>
 
             <div class="field">
-                <label for="down">Down Payment (%)</label>
-
-                <input type="number" id="down"
-                    value="20" min="0" max="100" step="0.1">
-
-                <small>Editable Down Payment</small>
+                <label>Down Payment (%)</label>
+                <input type="number" id="down" value="20" min="0" max="100">
             </div>
 
             <div class="field">
-                <label for="rate">Annual Profit Rate (%)</label>
-
-                <input type="number" id="rate"
-                    value="8" min="0" max="100" step="0.1">
-
+                <label>Annual Profit Rate (%)</label>
+                <input type="number" id="rate" value="8" min="0" max="100">
                 <small>Editable: 5%, 7%, 8% etc.</small>
             </div>
 
             <div class="field">
-                <label for="years">Installment Period</label>
-
+                <label>Installment Period</label>
                 <select id="years"></select>
-
-                <small id="periodHint">
-                    Vehicle: 1 to 7 years
-                </small>
+                <small id="periodHint">Select your installment duration</small>
             </div>
 
         </div>
@@ -86,107 +58,102 @@
             Calculate Installment
         </button>
 
-        <button class="reset-btn" id="resetBtn">
-            Reset Calculator
-        </button>
+        <section id="output" hidden>
 
-        <!-- RESULT SECTION -->
-        <section class="results" id="results">
+            <div class="summary">
 
-            <div class="result-header">
-                <h2>Installment Estimate Sheet</h2>
-            </div>
-
-            <div class="metrics">
-
-                <div class="metric">
-                    <small>Total Price</small>
-                    <strong id="rPrice">-</strong>
+                <div class="summary-card">
+                    <small id="summaryPriceLabel">Vehicle Price</small>
+                    <strong id="summaryPrice">PKR 0</strong>
                 </div>
 
-                <div class="metric">
+                <div class="summary-card">
                     <small>Down Payment</small>
-                    <strong id="rDown">-</strong>
+                    <strong id="summaryDown">PKR 0</strong>
                 </div>
 
-                <div class="metric">
-                    <small>Financed Amount</small>
-                    <strong id="rFinance">-</strong>
+                <div class="summary-card">
+                    <small>Amount Financed</small>
+                    <strong id="summaryFinance">PKR 0</strong>
                 </div>
 
-                <div class="metric">
-                    <small>Total Profit</small>
-                    <strong id="rProfit">-</strong>
-                </div>
-
-                <div class="metric highlight">
-                    <small>Total Payable</small>
-                    <strong id="rTotal">-</strong>
-                </div>
-
-                <div class="metric highlight">
-                    <small>Monthly Installment</small>
-                    <strong id="rMonthly">-</strong>
+                <div class="summary-card">
+                    <small>Fixed Profit Rate</small>
+                    <strong id="summaryRate">8%</strong>
                 </div>
 
             </div>
 
-            <!-- DETAILS -->
-            <div class="details">
+            <h2>Installment Schedule</h2>
 
-                <h3>Calculation Details</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Year</th>
+                            <th>Principal</th>
+                            <th>Profit</th>
+                            <th>Yearly Payable</th>
+                            <th>Monthly Installment</th>
+                        </tr>
+                    </thead>
 
-                <div class="detail-row">
-                    <span>Plan Type</span>
-                    <b id="dPlan">-</b>
+                    <tbody id="scheduleBody"></tbody>
+                </table>
+            </div>
+
+            <div class="totals">
+
+                <div>
+                    <span>Total Principal in Installments</span>
+                    <b id="totalPrincipal">PKR 0</b>
                 </div>
 
-                <div class="detail-row">
-                    <span>Duration</span>
-                    <b id="dDuration">-</b>
+                <div>
+                    <span>Total Profit</span>
+                    <b id="totalProfit">PKR 0</b>
                 </div>
 
-                <div class="detail-row">
-                    <span>Annual Profit Rate</span>
-                    <b id="dRate">-</b>
+                <div>
+                    <span>Payable Amount With Profit</span>
+                    <b id="payableWithProfit">PKR 0</b>
                 </div>
 
-                <div class="detail-row">
-                    <span>Installment Total</span>
-                    <b id="dInstallments">-</b>
+                <div>
+                    <span>Down Payment</span>
+                    <b id="totalDown">PKR 0</b>
                 </div>
 
-                <p class="note">
-                    This is an estimated calculation based on
-                    simple flat annual profit. Final terms,
-                    fees and approval are subject to company
-                    confirmation.
-                </p>
+                <div class="grand">
+                    <span>Grand Total</span>
+                    <b id="grandTotal">PKR 0</b>
+                </div>
 
-                <button class="print-btn" id="printBtn">
+            </div>
+
+            <div class="actions">
+                <button id="printBtn" class="print-btn">
                     Print / Save Estimate
                 </button>
 
+                <button id="resetBtn" class="reset-btn">
+                    Reset Calculator
+                </button>
             </div>
 
         </section>
 
-        <!-- FOOTER -->
-        <footer class="footer">
+        <div class="satisfaction">
+            " Our First Priority Is Our Customers Satisfaction "
+        </div>
 
-            <div>Nova Prestige Empire Pvt. Ltd.</div>
-
-            <div>
-                Developed by <strong>M.Khateeb Ejaz</strong>
-            </div>
-
+        <footer>
+            Developed by <strong>M.Khateeb Ejaz</strong>
         </footer>
 
-    </main>
+    </section>
+</main>
 
-</div>
-
-<!-- JavaScript File -->
 <script src="script.js"></script>
 
 </body>
