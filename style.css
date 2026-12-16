@@ -604,3 +604,71 @@ button:disabled {
     margin: -10px 0 20px;
     text-transform: uppercase;
 }
+
+/* PREMIUM DEVELOPER CREDIT */
+
+.developer-credit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin: 12px auto 22px;
+    padding: 8px 15px;
+    text-align: center;
+}
+
+.developer-line {
+    width: 65px;
+    height: 1px;
+    background: linear-gradient(
+        to right,
+        transparent,
+        #155e58
+    );
+}
+
+.developer-line:last-child {
+    transform: rotate(180deg);
+}
+
+.developer-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+}
+
+.dev-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: #777;
+    font-weight: 600;
+}
+
+.developer-text strong {
+    font-family: Georgia, serif;
+    font-size: 15px;
+    letter-spacing: 1.5px;
+    color: #710d24;
+}
+
+.dev-role {
+    font-size: 8px;
+    letter-spacing: 3px;
+    color: #155e58;
+    font-weight: bold;
+}
+
+@media(max-width: 600px) {
+    .developer-credit {
+        gap: 8px;
+    }
+
+    .developer-line {
+        width: 30px;
+    }
+
+    .developer-text strong {
+        font-size: 12px;
+    }
+}
