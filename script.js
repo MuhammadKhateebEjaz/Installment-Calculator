@@ -2,187 +2,205 @@
 // ELEMENTS
 
 const planType = document.getElementById("planType");
-const years = document.getElementById("years");
-const rate = document.getElementById("rate");
+const priceInput = document.getElementById("price");
+const downInput = document.getElementById("down");
+const rateInput = document.getElementById("rate");
+const yearsSelect = document.getElementById("years");
+const output = document.getElementById("output");
 
-const results = document.getElementById("results");
+// CURRENCY FORMAT
+
+function formatPKR(amount) {
+    return "PKR " + Math.round(amount).toLocaleString("en-PK");
+}
 
 // PLAN SETTINGS
 
 function setPeriods() {
 
-    const max = planType.value === "vehicle" ? 7 : 20;
+    const isVehicle = planType.value === "vehicle";
+    const maxYears = isVehicle ? 7 : 20;
 
-    years.innerHTML = "";
+    yearsSelect.innerHTML = "";
 
-    for (let i = 1; i <= max; i++) {
+    for (let i = 1; i <= maxYears; i++) {
 
         const option = document.createElement("option");
 
         option.value = i;
+        option.textContent = i + (i === 1 ? " Year" : " Years");
 
-        option.textContent =
-            i + (i === 1 ? " Year" : " Years");
-
-        years.appendChild(option);
+        yearsSelect.appendChild(option);
     }
 
-    if (planType.value === "vehicle") {
+    document.getElementById("pageTitle").textContent =
+        isVehicle
+        ? "Vehicle Installment Calculator"
+        : "Property Installment Calculator";
 
-        rate.value = 8;
+    document.getElementById("pageSubtitle").textContent =
+        isVehicle
+        ? "Calculate vehicle installments, profit and total payable amount."
+        : "Calculate property installments, profit and total payable amount.";
 
-        document.getElementById("periodHint").textContent =
-            "Vehicle: 1 to 7 years";
+    document.getElementById("priceLabel").textContent =
+        isVehicle ? "Vehicle Price (PKR)" : "Property Price (PKR)";
 
-    } else {
+    document.getElementById("summaryPriceLabel").textContent =
+        isVehicle ? "Vehicle Price" : "Property Price";
 
-        rate.value = 7;
+    document.getElementById("periodHint").textContent =
+        isVehicle ? "Select 1 to 7 years" : "Select 1 to 20 years";
 
-        document.getElementById("periodHint").textContent =
-            "Property: 1 to 20 years";
-    }
+    rateInput.value = isVehicle ? 8 : 7;
 
-    results.style.display = "none";
-}
-
-// CHANGE PLAN
-
-planType.addEventListener("change", setPeriods);
-
-setPeriods();
-
-// CURRENCY FORMAT
-
-function formatPKR(amount) {
-
-    return "PKR " + Math.round(amount).toLocaleString("en-PK");
-
+    output.hidden = true;
 }
 
 // CALCULATE INSTALLMENT
 
 function calculate() {
 
-    const price = Number(
-        document.getElementById("price").value
-    );
-
-    const downPercent = Number(
-        document.getElementById("down").value
-    );
-
-    const profitRate = Number(rate.value);
-
-    const duration = Number(years.value);
+    const price = Number(priceInput.value);
+    const downPercent = Number(downInput.value);
+    const annualRate = Number(rateInput.value);
+    const duration = Number(yearsSelect.value);
 
     // VALIDATION
 
     if (!Number.isFinite(price) || price <= 0) {
-
         alert("Please enter a valid price.");
-
         return;
     }
 
-    if (
-        !Number.isFinite(downPercent) ||
-        downPercent < 0 ||
-        downPercent > 100 ||
-        !Number.isFinite(profitRate) ||
-        profitRate < 0 ||
-        profitRate > 100
-    ) {
+    if (!Number.isFinite(downPercent) ||
+        downPercent < 0 || downPercent > 100) {
+        alert("Down Payment must be between 0 and 100.");
+        return;
+    }
 
-        alert("Please enter valid percentage values.");
-
+    if (!Number.isFinite(annualRate) ||
+        annualRate < 0 || annualRate > 100) {
+        alert("Please enter a valid profit rate.");
         return;
     }
 
     // DOWN PAYMENT
 
-    const downPayment =
-        price * downPercent / 100;
+    const downPayment = price * downPercent / 100;
 
     // FINANCED AMOUNT
 
-    const financedAmount =
-        price - downPayment;
+    const financedAmount = price - downPayment;
 
-    // TOTAL PROFIT
+    // YEARLY PROFIT
 
-    const totalProfit =
-        financedAmount * profitRate / 100 * duration;
+    const yearlyProfit = financedAmount * annualRate / 100;
 
-    // INSTALLMENT TOTAL
+    // YEARLY PRINCIPAL
 
-    const installmentTotal =
-        financedAmount + totalProfit;
+    const yearlyPrincipal = financedAmount / duration;
 
-    // TOTAL PAYABLE
+    // YEARLY PAYABLE
 
-    const totalPayable =
-        downPayment + installmentTotal;
+    const yearlyPayable = yearlyPrincipal + yearlyProfit;
 
     // MONTHLY INSTALLMENT
 
-    const monthlyInstallment =
-        installmentTotal / (duration * 12);
+    const monthlyInstallment = yearlyPayable / 12;
 
-    // DISPLAY RESULTS
+    // TOTALS
 
-    document.getElementById("rPrice").textContent =
+    const totalPrincipal = financedAmount;
+
+    const totalProfit = yearlyProfit * duration;
+
+    const payableWithProfit = totalPrincipal + totalProfit;
+
+    const grandTotal = downPayment + payableWithProfit;
+
+    // SUMMARY CARDS
+
+    document.getElementById("summaryPrice").textContent =
         formatPKR(price);
 
-    document.getElementById("rDown").textContent =
+    document.getElementById("summaryDown").textContent =
         formatPKR(downPayment);
 
-    document.getElementById("rFinance").textContent =
+    document.getElementById("summaryFinance").textContent =
         formatPKR(financedAmount);
 
-    document.getElementById("rProfit").textContent =
+    document.getElementById("summaryRate").textContent =
+        annualRate + "%";
+
+    // INSTALLMENT SCHEDULE
+
+    const scheduleBody = document.getElementById("scheduleBody");
+
+    scheduleBody.innerHTML = "";
+
+    for (let year = 1; year <= duration; year++) {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            "Year " + year,
+            formatPKR(yearlyPrincipal),
+            formatPKR(yearlyProfit),
+            formatPKR(yearlyPayable),
+            formatPKR(monthlyInstallment)
+        ];
+
+        values.forEach(value => {
+
+            const cell = document.createElement("td");
+
+            cell.textContent = value;
+
+            row.appendChild(cell);
+
+        });
+
+        scheduleBody.appendChild(row);
+    }
+
+    // TOTAL SUMMARY
+
+    document.getElementById("totalPrincipal").textContent =
+        formatPKR(totalPrincipal);
+
+    document.getElementById("totalProfit").textContent =
         formatPKR(totalProfit);
 
-    document.getElementById("rTotal").textContent =
-        formatPKR(totalPayable);
+    document.getElementById("payableWithProfit").textContent =
+        formatPKR(payableWithProfit);
 
-    document.getElementById("rMonthly").textContent =
-        formatPKR(monthlyInstallment);
+    document.getElementById("totalDown").textContent =
+        formatPKR(downPayment);
 
-    // DETAILS
+    document.getElementById("grandTotal").textContent =
+        formatPKR(grandTotal);
 
-    document.getElementById("dPlan").textContent =
-        planType.value === "vehicle"
-            ? "Vehicle Installment"
-            : "Property Installment";
+    // SHOW RESULT
 
-    document.getElementById("dDuration").textContent =
-        duration + (duration === 1 ? " Year" : " Years");
-
-    document.getElementById("dRate").textContent =
-        profitRate + "% Per Year";
-
-    document.getElementById("dInstallments").textContent =
-        formatPKR(installmentTotal);
-
-    // SHOW RESULTS
-
-    results.style.display = "block";
+    output.hidden = false;
 }
 
-// RESET CALCULATOR
+// RESET
 
 function resetCalculator() {
 
-    document.getElementById("price").value = "";
-
-    document.getElementById("down").value = 20;
+    priceInput.value = "";
+    downInput.value = 20;
 
     setPeriods();
 
-    results.style.display = "none";
+    output.hidden = true;
 }
 
-// BUTTON EVENTS
+// EVENT LISTENERS
+
+planType.addEventListener("change", setPeriods);
 
 document.getElementById("calculateBtn")
     .addEventListener("click", calculate);
@@ -192,3 +210,7 @@ document.getElementById("resetBtn")
 
 document.getElementById("printBtn")
     .addEventListener("click", () => window.print());
+
+// INITIAL SETTINGS
+
+setPeriods();
