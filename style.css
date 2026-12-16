@@ -592,3 +592,15 @@ button:disabled {
         letter-spacing: 1px;
     }
 }
+/* WEBSITE DEVELOPER CREDIT */
+
+.developer-credit {
+    text-align: center;
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: #710d24;
+    margin: -10px 0 20px;
+    text-transform: uppercase;
+}
