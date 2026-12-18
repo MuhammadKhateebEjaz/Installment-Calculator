@@ -92,28 +92,71 @@ priceInput.addEventListener("input", () => {
 
 
 // ===================================
-// VEHICLE / PROPERTY SETTINGS
+// PLAN TYPE SETTINGS
 // ===================================
 
 function setupPeriods() {
 
-    const vehicle = planType.value === "vehicle";
+    const type = planType.value;
 
-    $("itemLabel").firstChild.textContent =
-        vehicle ? "Vehicle Model" : "Property / Project";
+    const settings = {
+        vehicle: {
+            label: "Vehicle Name & Model",
+            placeholder: "Honda Civic 2015 / Honda Bike",
+            price: "Vehicle Price (PKR)",
+            rate: 8,
+            maximum: 7,
+            title: "VEHICLE INSTALLMENT CALCULATOR",
+            item: "Vehicle"
+        },
 
-    $("priceLabel").textContent =
-        vehicle ? "Vehicle Price (PKR)" : "Property Price (PKR)";
+        property: {
+            label: "Property / Plot / Project",
+            placeholder: "Residential Plot / House",
+            price: "Property Price (PKR)",
+            rate: 7,
+            maximum: 20,
+            title: "PROPERTY INSTALLMENT CALCULATOR",
+            item: "Property"
+        },
 
-    $("profitRate").value = vehicle ? 8 : 7;
+        construction: {
+            label: "Construction Material Name",
+            placeholder: "Cement / Steel / Bricks",
+            price: "Material Price (PKR)",
+            rate: 7,
+            maximum: 20,
+            title: "CONSTRUCTION MATERIAL INSTALLMENT CALCULATOR",
+            item: "Construction Material"
+        },
+
+        machinery: {
+            label: "Machinery / Equipment Name",
+            placeholder: "Excavator / Crane / Loader",
+            price: "Machinery Price (PKR)",
+            rate: 8,
+            maximum: 7,
+            title: "HEAVY MACHINERY INSTALLMENT CALCULATOR",
+            item: "Heavy Machinery"
+        }
+    };
+
+    const config = settings[type] || settings.vehicle;
+
+    $("itemLabel").childNodes[0].textContent =
+        config.label + " ";
+
+    $("itemName").placeholder = config.placeholder;
+
+    $("priceLabel").textContent = config.price;
+
+    $("profitRate").value = config.rate;
 
     const years = $("years");
 
     years.innerHTML = "";
 
-    const maximum = vehicle ? 7 : 20;
-
-    for (let i = 1; i <= maximum; i++) {
+    for (let i = 1; i <= config.maximum; i++) {
 
         const option = document.createElement("option");
 
@@ -129,7 +172,6 @@ function setupPeriods() {
 planType.addEventListener("change", setupPeriods);
 
 setupPeriods();
-
 
 // ===================================
 // OPTIONAL PHOTO UPLOAD
