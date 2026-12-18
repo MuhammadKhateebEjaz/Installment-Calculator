@@ -816,3 +816,79 @@ button:disabled {
     font-size: 11px;
     margin-top: 5px;
 }
+
+
+
+
+
+
+
+
+
+
+
+/* =================================
+   HIGH QUALITY LANDSCAPE EXPORT
+================================= */
+
+#estimate.export-landscape {
+    width: 1600px !important;
+    min-width: 1600px !important;
+    max-width: 1600px !important;
+    padding: 30px !important;
+    box-sizing: border-box !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+}
+
+/* Text readability */
+#estimate.export-landscape {
+    font-size: 16px !important;
+}
+
+#estimate.export-landscape table {
+    font-size: 15px !important;
+}
+
+#estimate.export-landscape th,
+#estimate.export-landscape td {
+    padding: 9px 10px !important;
+    font-weight: 700 !important;
+}
+
+/* Headings */
+#estimate.export-landscape h1 {
+    font-size: 32px !important;
+    font-weight: 800 !important;
+}
+
+#estimate.export-landscape h2 {
+    font-size: 22px !important;
+}
+
+/* Offer poster and totals layout */
+#estimate.export-landscape .bottom-grid {
+    display: grid !important;
+    grid-template-columns: 1.1fr 1.7fr !important;
+    gap: 18px !important;
+    align-items: stretch !important;
+}
+
+/* Offer poster image */
+#estimate.export-landscape .bottom-grid img {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 180px !important;
+    object-fit: contain !important;
+    object-position: center !important;
+}
+
+/* Keep schedule in full width */
+#estimate.export-landscape .schedule {
+    width: 100% !important;
+}
+
+/* Keep export content visible */
+#estimate.export-landscape * {
+    box-sizing: border-box;
+}
