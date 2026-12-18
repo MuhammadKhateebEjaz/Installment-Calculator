@@ -672,3 +672,147 @@ button:disabled {
         font-size: 12px;
     }
 }
+
+
+
+/* =========================================
+   LANDSCAPE DOWNLOAD IMAGE DESIGN
+   Only affects downloaded estimate
+========================================= */
+
+.estimate.export-landscape {
+    width: 1600px;
+    min-width: 1600px;
+    max-width: none;
+    padding: 24px 30px;
+    margin: 0;
+    background: #ffffff;
+}
+
+/* Company branding */
+
+.estimate.export-landscape .brand-header {
+    gap: 25px;
+    padding-bottom: 9px;
+}
+
+.estimate.export-landscape .brand-header img {
+    width: 105px;
+    height: 85px;
+}
+
+.estimate.export-landscape .brand-copy h1 {
+    font-size: 38px;
+}
+
+/* Client information */
+
+.estimate.export-landscape .people-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.estimate.export-landscape .people-row div {
+    padding: 9px;
+    font-size: 14px;
+}
+
+/* Heading */
+
+.estimate.export-landscape .estimate-title {
+    font-size: 30px;
+    margin: 10px 0 4px;
+}
+
+.estimate.export-landscape .estimate-subtitle {
+    margin: 5px 0;
+}
+
+.estimate.export-landscape .item-line {
+    margin: 8px 0;
+    font-size: 17px;
+}
+
+/* Financial details */
+
+.estimate.export-landscape .quick-facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.estimate.export-landscape .fact-label,
+.estimate.export-landscape .fact-value {
+    padding: 9px 7px;
+    font-size: 14px;
+}
+
+/* Installment table */
+
+.estimate.export-landscape .schedule-heading {
+    padding: 8px;
+    margin-top: 10px;
+    font-size: 19px;
+}
+
+.estimate.export-landscape .schedule-scroll {
+    overflow: visible;
+}
+
+.estimate.export-landscape .schedule {
+    width: 100%;
+    table-layout: fixed;
+    font-size: 13px;
+}
+
+.estimate.export-landscape .schedule th {
+    padding: 8px 5px;
+    font-size: 14px;
+}
+
+.estimate.export-landscape .schedule td {
+    padding: 7px 4px;
+    font-size: 13px;
+}
+
+/* Photos and totals side by side */
+
+.estimate.export-landscape .bottom-grid {
+    grid-template-columns: 0.85fr 1.7fr;
+    gap: 18px;
+    margin-top: 12px;
+    align-items: stretch;
+}
+
+.estimate.export-landscape .photo-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.estimate.export-landscape .photo-gallery img {
+    height: 155px;
+}
+
+.estimate.export-landscape .photo-gallery img:only-child {
+    height: 180px;
+}
+
+/* Totals */
+
+.estimate.export-landscape .totals div {
+    padding: 7px 9px;
+    font-size: 14px;
+}
+
+.estimate.export-landscape .totals .grand {
+    font-size: 18px;
+}
+
+/* Footer */
+
+.estimate.export-landscape .estimate-footer {
+    margin-top: 12px;
+    font-size: 25px;
+}
+
+.estimate.export-landscape .estimate-credit,
+.estimate.export-landscape .disclaimer {
+    font-size: 11px;
+    margin-top: 5px;
+}
