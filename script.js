@@ -560,7 +560,7 @@ $("pdfBtn").addEventListener("click", async () => {
 
             unit: "mm",
 
-            format: "a4"
+            format: "a3"
 
         });
 
