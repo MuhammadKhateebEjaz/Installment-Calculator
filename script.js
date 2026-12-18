@@ -446,8 +446,9 @@ async function waitForImages(container) {
 }
 
 
+
 // ===================================
-// CREATE ESTIMATE CANVAS
+// CREATE LANDSCAPE ESTIMATE CANVAS
 // ===================================
 
 async function createCanvas() {
@@ -460,24 +461,49 @@ async function createCanvas() {
         throw new Error("Image library not loaded. Check internet.");
     }
 
-    // Make sure the permanent logo is used.
+    const estimate = $("estimate");
 
-    $("estimateLogo").src = COMPANY_LOGO;
+    try {
 
-    await waitForImages($("estimate"));
+        // Apply landscape design
+        estimate.classList.add("export-landscape");
 
-    return await html2canvas($("estimate"), {
+        // Wait for images
+        await waitForImages(estimate);
 
-        scale: 2,
+        if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+        }
 
-        backgroundColor: "#ffffff",
+        // Generate complete image
+        const canvas = await html2canvas(estimate, {
 
-        useCORS: true,
+            scale: 2,
 
-        logging: false
+            backgroundColor: "#ffffff",
 
-    });
+            useCORS: true,
+
+            logging: false,
+
+            scrollX: 0,
+
+            scrollY: 0,
+
+            windowWidth: 1700
+
+        });
+
+        return canvas;
+
+    } finally {
+
+        // Restore original preview
+        estimate.classList.remove("export-landscape");
+
+    }
 }
+
 
 
 // ===================================
