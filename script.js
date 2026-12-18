@@ -4,12 +4,64 @@ const $ = id => document.getElementById(id);
 const priceInput = $("price");
 const planType = $("planType");
 
-// FIXED COMPANY ASSETS
-const COMPANY_LOGO = "./logo.png";
-const DEFAULT_PICTURE = "./default-car.jpg";
+// ===================================
+// COMPANY ASSETS
+// ===================================
 
-// OPTIONAL CLIENT PHOTOS
+const COMPANY_LOGO = "./logo.png";
+const DEFAULT_PICTURE = "./new year offer markup.jpeg";
+
 let optionalPhotos = [];
+
+// ===================================
+// PLAN CONFIGURATION
+// ===================================
+
+const PLAN_SETTINGS = {
+    vehicle: {
+        label: "Vehicle Name & Model",
+        placeholder: "Honda Civic 2015 / Honda Bike",
+        price: "Vehicle Price (PKR)",
+        rate: 8,
+        maximum: 7,
+        title: "VEHICLE INSTALLMENT CALCULATOR",
+        item: "Vehicle"
+    },
+
+    property: {
+        label: "Property / Plot / Project",
+        placeholder: "Residential Plot / House",
+        price: "Property Price (PKR)",
+        rate: 7,
+        maximum: 20,
+        title: "PROPERTY INSTALLMENT CALCULATOR",
+        item: "Property"
+    },
+
+    construction: {
+        label: "Construction Material Name",
+        placeholder: "Cement / Steel / Bricks",
+        price: "Material Price (PKR)",
+        rate: 7,
+        maximum: 20,
+        title: "CONSTRUCTION MATERIAL INSTALLMENT CALCULATOR",
+        item: "Construction Material"
+    },
+
+    machinery: {
+        label: "Machinery / Equipment Name",
+        placeholder: "Excavator / Crane / Loader",
+        price: "Machinery Price (PKR)",
+        rate: 8,
+        maximum: 7,
+        title: "HEAVY MACHINERY INSTALLMENT CALCULATOR",
+        item: "Heavy Machinery"
+    }
+};
+
+function getCurrentPlan() {
+    return PLAN_SETTINGS[planType.value] || PLAN_SETTINGS.vehicle;
+}
 
 // ===================================
 // AMOUNT IN WORDS
@@ -19,8 +71,9 @@ function amountWords(value) {
 
     let n = Math.floor(Number(value));
 
-    if (!Number.isSafeInteger(n) || n < 0)
+    if (!Number.isSafeInteger(n) || n < 0) {
         return "Enter a valid amount";
+    }
 
     if (n === 0) return "Zero Rupees Only";
 
@@ -78,18 +131,23 @@ function amountWords(value) {
     return result.join(" ") + " Rupees Only";
 }
 
-
-// LIVE AMOUNT WORDS
-
 priceInput.addEventListener("input", () => {
 
     $("priceWords").textContent =
         priceInput.value
-        ? amountWords(priceInput.value)
-        : "Amount in words will appear here.";
-
+            ? amountWords(priceInput.value)
+            : "Amount in words will appear here.";
 });
 
+// ===================================
+// MONEY FORMAT
+// ===================================
+
+function money(amount) {
+
+    return "PKR " +
+        Math.round(amount).toLocaleString("en-PK");
+}
 
 // ===================================
 // PLAN TYPE SETTINGS
@@ -97,51 +155,7 @@ priceInput.addEventListener("input", () => {
 
 function setupPeriods() {
 
-    const type = planType.value;
-
-    const settings = {
-        vehicle: {
-            label: "Vehicle Name & Model",
-            placeholder: "Honda Civic 2015 / Honda Bike",
-            price: "Vehicle Price (PKR)",
-            rate: 8,
-            maximum: 7,
-            title: "VEHICLE INSTALLMENT CALCULATOR",
-            item: "Vehicle"
-        },
-
-        property: {
-            label: "Property / Plot / Project",
-            placeholder: "Residential Plot / House",
-            price: "Property Price (PKR)",
-            rate: 7,
-            maximum: 20,
-            title: "PROPERTY INSTALLMENT CALCULATOR",
-            item: "Property"
-        },
-
-        construction: {
-            label: "Construction Material Name",
-            placeholder: "Cement / Steel / Bricks",
-            price: "Material Price (PKR)",
-            rate: 7,
-            maximum: 20,
-            title: "CONSTRUCTION MATERIAL INSTALLMENT CALCULATOR",
-            item: "Construction Material"
-        },
-
-        machinery: {
-            label: "Machinery / Equipment Name",
-            placeholder: "Excavator / Crane / Loader",
-            price: "Machinery Price (PKR)",
-            rate: 8,
-            maximum: 7,
-            title: "HEAVY MACHINERY INSTALLMENT CALCULATOR",
-            item: "Heavy Machinery"
-        }
-    };
-
-    const config = settings[type] || settings.vehicle;
+    const config = getCurrentPlan();
 
     $("itemLabel").childNodes[0].textContent =
         config.label + " ";
@@ -191,7 +205,6 @@ function readFile(file) {
     });
 }
 
-
 $("photoUpload").addEventListener("change", async event => {
 
     const files = Array.from(event.target.files);
@@ -210,17 +223,18 @@ $("photoUpload").addEventListener("change", async event => {
 
         $("photoStatus").textContent =
             optionalPhotos.length
-            ? `${optionalPhotos.length} optional photo(s) selected.`
-            : "Default company picture will be used.";
+                ? `${optionalPhotos.length} optional photo(s) selected.`
+                : "Default company picture will be used.";
 
     } catch (error) {
 
         alert("Unable to load selected photos.");
 
         optionalPhotos = [];
+
+        event.target.value = "";
     }
 });
-
 
 // ===================================
 // DISPLAY PHOTOS
@@ -232,9 +246,6 @@ function displayPhotos() {
 
     gallery.innerHTML = "";
 
-    // If optional photos exist, use those.
-    // Otherwise use the permanent default picture.
-
     const photos = optionalPhotos.length
         ? optionalPhotos
         : [DEFAULT_PICTURE];
@@ -244,13 +255,11 @@ function displayPhotos() {
         const img = document.createElement("img");
 
         img.src = source;
-
-        img.alt = "Vehicle / Property";
+        img.alt = "Vehicle / Property / Machinery";
 
         gallery.appendChild(img);
     });
 }
-
 
 // ===================================
 // CALCULATE INSTALLMENT
@@ -259,14 +268,12 @@ function displayPhotos() {
 function calculate() {
 
     const price = Number(priceInput.value);
-
     const downPercent = Number($("downPercent").value);
-
     const rate = Number($("profitRate").value);
-
     const years = Number($("years").value);
-
     const item = $("itemName").value.trim();
+
+    const config = getCurrentPlan();
 
     if (!Number.isFinite(price) || price <= 0) {
         alert("Please enter a valid price.");
@@ -275,13 +282,23 @@ function calculate() {
 
     if (!Number.isFinite(downPercent) ||
         downPercent < 0 || downPercent > 100) {
-
         alert("Down payment must be between 0 and 100.");
         return;
     }
 
     if (!Number.isFinite(rate) || rate < 0 || rate > 100) {
         alert("Please enter a valid profit rate.");
+        return;
+    }
+
+    if (!Number.isInteger(years) ||
+        years < 1 || years > config.maximum) {
+        alert("Please select a valid installment period.");
+        return;
+    }
+
+    if (!item) {
+        alert("Please enter the vehicle, property, material or machinery name.");
         return;
     }
 
@@ -296,7 +313,6 @@ function calculate() {
     const yearlyPrincipal = financed / years;
 
     let outstanding = financed;
-
     let totalProfit = 0;
 
     const scheduleBody = $("scheduleBody");
@@ -361,19 +377,14 @@ function calculate() {
     $("outPreparedBy").textContent =
         $("croName").value.trim() || "—";
 
-    // PLAN TITLE
+    // DYNAMIC PLAN TITLE
 
-    $("outTitle").textContent =
-        planType.value === "vehicle"
-        ? "VEHICLE INSTALLMENT CALCULATOR"
-        : "PROPERTY INSTALLMENT CALCULATOR";
+    $("outTitle").textContent = config.title;
 
     $("outItem").textContent =
-        item
-        ? (planType.value === "vehicle" ? "Vehicle: " : "Property: ") + item
-        : "";
+        `${config.item}: ${item}`;
 
-    // PERMANENT COMPANY LOGO
+    // COMPANY LOGO
 
     $("estimateLogo").src = COMPANY_LOGO;
 
@@ -387,7 +398,8 @@ function calculate() {
 
     $("outDownPercent").textContent = downPercent;
 
-    $("outRate").textContent = `${rate}% (${years}-Year Period)`;
+    $("outRate").textContent =
+        `${rate}% (${years}-Year Period)`;
 
     $("outYears").textContent = years;
 
@@ -401,7 +413,7 @@ function calculate() {
 
     $("outGrand").textContent = money(grandTotal);
 
-    // OPTIONAL OR DEFAULT PHOTOS
+    // PHOTOS
 
     displayPhotos();
 
@@ -415,16 +427,6 @@ function calculate() {
     });
 }
 
-
-// MONEY FORMAT
-
-function money(amount) {
-
-    return "PKR " +
-        Math.round(amount).toLocaleString("en-PK");
-}
-
-
 // ===================================
 // RESET
 // ===================================
@@ -434,13 +436,9 @@ $("calculateBtn").addEventListener("click", calculate);
 $("resetBtn").addEventListener("click", () => {
 
     $("clientName").value = "";
-
     $("croName").value = "";
-
     $("dealerName").value = "";
-
     $("itemName").value = "";
-
     $("price").value = "";
 
     $("priceWords").textContent =
@@ -458,9 +456,7 @@ $("resetBtn").addEventListener("click", () => {
     $("previewWrap").hidden = true;
 
     setupPeriods();
-
 });
-
 
 // ===================================
 // WAIT FOR ALL ESTIMATE IMAGES
@@ -481,19 +477,18 @@ async function waitForImages(container) {
             img.onload = resolve;
 
             img.onerror = () => reject(
-                new Error("An estimate image could not be loaded.")
+                new Error("An estimate image could not be loaded. Check image file names.")
             );
         });
     }));
 }
-
-
 
 // ===================================
 // CREATE LANDSCAPE ESTIMATE CANVAS
 // ===================================
 
 async function createCanvas() {
+
     if ($("previewWrap").hidden) {
         throw new Error("Please calculate the installment first.");
     }
@@ -507,32 +502,41 @@ async function createCanvas() {
     estimate.classList.add("export-landscape");
 
     try {
+
         $("estimateLogo").src = COMPANY_LOGO;
 
         await waitForImages(estimate);
 
-        // Allow layout and images to settle
         await new Promise(resolve => setTimeout(resolve, 300));
 
-        const canvas = await html2canvas(estimate, {
+        const width = estimate.scrollWidth;
+        const height = estimate.scrollHeight;
+
+        return await html2canvas(estimate, {
+
             scale: 3,
-            width: 1600,
-            windowWidth: 1700,
+
+            width: width,
+            height: height,
+
+            windowWidth: Math.max(window.innerWidth, width),
+            windowHeight: Math.max(window.innerHeight, height),
+
             backgroundColor: "#ffffff",
+
             useCORS: true,
             logging: false,
+
             scrollX: 0,
             scrollY: 0
+
         });
 
-        return canvas;
-
     } finally {
+
         estimate.classList.remove("export-landscape");
     }
 }
-
-
 
 // ===================================
 // DOWNLOAD IMAGE - PNG
@@ -545,7 +549,6 @@ $("imageBtn").addEventListener("click", async () => {
     try {
 
         button.disabled = true;
-
         button.textContent = "Creating Image...";
 
         const canvas = await createCanvas();
@@ -567,15 +570,12 @@ $("imageBtn").addEventListener("click", async () => {
     } finally {
 
         button.disabled = false;
-
         button.textContent = "Download Image";
     }
-
 });
 
-
 // ===================================
-// DOWNLOAD PDF
+// DOWNLOAD PDF - MULTI PAGE A4
 // ===================================
 
 $("pdfBtn").addEventListener("click", async () => {
@@ -585,7 +585,6 @@ $("pdfBtn").addEventListener("click", async () => {
     try {
 
         button.disabled = true;
-
         button.textContent = "Creating PDF...";
 
         const canvas = await createCanvas();
@@ -597,55 +596,86 @@ $("pdfBtn").addEventListener("click", async () => {
         const { jsPDF } = window.jspdf;
 
         const pdf = new jsPDF({
-
             orientation: "landscape",
-
             unit: "mm",
-
-            format: "a4"
-
+            format: "a4",
+            compress: true
         });
 
-        const margin = 7;
+        const margin = 8;
 
-        const pageWidth =
-            pdf.internal.pageSize.getWidth() - margin * 2;
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
 
-        const pageHeight =
-            pdf.internal.pageSize.getHeight() - margin * 2;
+        const usableWidth = pageWidth - margin * 2;
+        const usableHeight = pageHeight - margin * 2;
 
-        // Fit complete estimate on one landscape page.
+        // Fit the complete width.
+        // Split the height over multiple pages without cropping.
 
-        const scale = Math.min(
-            pageWidth / canvas.width,
-            pageHeight / canvas.height
+        const scale = usableWidth / canvas.width;
+
+        const pageImageHeight = usableHeight / scale;
+
+        const pageCount = Math.ceil(
+            canvas.height / pageImageHeight
         );
 
-        const width = canvas.width * scale;
+        for (let page = 0; page < pageCount; page++) {
 
-        const height = canvas.height * scale;
+            if (page > 0) {
+                pdf.addPage("a4", "landscape");
+            }
 
-        const x =
-            (pdf.internal.pageSize.getWidth() - width) / 2;
+            const sourceY = page * pageImageHeight;
 
-        const y =
-            (pdf.internal.pageSize.getHeight() - height) / 2;
+            const sourceHeight = Math.min(
+                pageImageHeight,
+                canvas.height - sourceY
+            );
 
-        pdf.addImage(
+            const pageCanvas = document.createElement("canvas");
 
-            canvas.toDataURL("image/png"),
+            pageCanvas.width = canvas.width;
 
-            "PNG",
+            pageCanvas.height = Math.ceil(sourceHeight);
 
-            x,
+            const context = pageCanvas.getContext("2d");
 
-            y,
+            context.fillStyle = "#ffffff";
 
-            width,
+            context.fillRect(
+                0,
+                0,
+                pageCanvas.width,
+                pageCanvas.height
+            );
 
-            height
+            context.drawImage(
+                canvas,
+                0,
+                sourceY,
+                canvas.width,
+                sourceHeight,
+                0,
+                0,
+                canvas.width,
+                sourceHeight
+            );
 
-        );
+            const imageData = pageCanvas.toDataURL("image/jpeg", 0.96);
+
+            pdf.addImage(
+                imageData,
+                "JPEG",
+                margin,
+                margin,
+                usableWidth,
+                sourceHeight * scale,
+                undefined,
+                "FAST"
+            );
+        }
 
         pdf.save("Nova-Installment-Estimate.pdf");
 
@@ -658,8 +688,6 @@ $("pdfBtn").addEventListener("click", async () => {
     } finally {
 
         button.disabled = false;
-
         button.textContent = "Download PDF";
     }
-
 });
