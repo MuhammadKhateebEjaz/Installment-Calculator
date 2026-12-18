@@ -452,7 +452,6 @@ async function waitForImages(container) {
 // ===================================
 
 async function createCanvas() {
-
     if ($("previewWrap").hidden) {
         throw new Error("Please calculate the installment first.");
     }
@@ -463,44 +462,31 @@ async function createCanvas() {
 
     const estimate = $("estimate");
 
+    estimate.classList.add("export-landscape");
+
     try {
+        $("estimateLogo").src = COMPANY_LOGO;
 
-        // Apply landscape design
-        estimate.classList.add("export-landscape");
-
-        // Wait for images
         await waitForImages(estimate);
 
-        if (document.fonts && document.fonts.ready) {
-            await document.fonts.ready;
-        }
+        // Allow layout and images to settle
+        await new Promise(resolve => setTimeout(resolve, 300));
 
-        // Generate complete image
         const canvas = await html2canvas(estimate, {
-
-            scale: 2,
-
+            scale: 3,
+            width: 1600,
+            windowWidth: 1700,
             backgroundColor: "#ffffff",
-
             useCORS: true,
-
             logging: false,
-
             scrollX: 0,
-
-            scrollY: 0,
-
-            windowWidth: 1700
-
+            scrollY: 0
         });
 
         return canvas;
 
     } finally {
-
-        // Restore original preview
         estimate.classList.remove("export-landscape");
-
     }
 }
 
