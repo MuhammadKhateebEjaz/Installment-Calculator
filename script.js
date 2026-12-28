@@ -240,32 +240,6 @@ $("photoUpload").addEventListener("change", async event => {
 // DISPLAY PHOTOS
 // ===================================
 
-// function displayPhotos() {
-
-//     const gallery = $("photoGallery");
-
-//     gallery.innerHTML = "";
-
-//     const photos = optionalPhotos.length
-//         ? optionalPhotos
-//         : [DEFAULT_PICTURE];
-
-//     photos.forEach(source => {
-
-//         const img = document.createElement("img");
-
-//         img.src = source;
-//         img.alt = "Vehicle / Property / Machinery";
-
-//         gallery.appendChild(img);
-//     });
-// }
-
-
-
-
-
-
 function displayPhotos() {
 
     const gallery = $("photoGallery");
@@ -280,18 +254,44 @@ function displayPhotos() {
 
         const img = document.createElement("img");
 
-        img.alt = "Nova Prestige Empire Asset Photo";
-        img.loading = "eager";
-
         img.src = source;
-
-        img.onerror = () => {
-            console.error("Image failed to load:", source);
-        };
+        img.alt = "Vehicle / Property / Machinery";
 
         gallery.appendChild(img);
     });
 }
+
+
+
+
+
+
+// function displayPhotos() {
+
+//     const gallery = $("photoGallery");
+
+//     gallery.innerHTML = "";
+
+//     const photos = optionalPhotos.length
+//         ? optionalPhotos
+//         : [DEFAULT_PICTURE];
+
+//     photos.forEach(source => {
+
+//         const img = document.createElement("img");
+
+//         img.alt = "Nova Prestige Empire Asset Photo";
+//         img.loading = "eager";
+
+//         img.src = source;
+
+//         img.onerror = () => {
+//             console.error("Image failed to load:", source);
+//         };
+
+//         gallery.appendChild(img);
+//     });
+// }
 
 
 
@@ -502,64 +502,64 @@ $("resetBtn").addEventListener("click", () => {
 // WAIT FOR ALL ESTIMATE IMAGES
 // ===================================
 
-// async function waitForImages(container) {
-
-//     const images = Array.from(container.querySelectorAll("img"));
-
-//     await Promise.all(images.map(img => {
-
-//         if (img.complete && img.naturalWidth > 0) {
-//             return Promise.resolve();
-//         }
-
-//         return new Promise((resolve, reject) => {
-
-//             img.onload = resolve;
-
-//             img.onerror = () => reject(
-//                 new Error("An estimate image could not be loaded. Check image file names.")
-//             );
-//         });
-//     }));
-// }
-
-
-
-
-
 async function waitForImages(container) {
 
-    const images = Array.from(
-        container.querySelectorAll("img")
-    );
+    const images = Array.from(container.querySelectorAll("img"));
 
-    await Promise.all(images.map(async img => {
+    await Promise.all(images.map(img => {
 
-        if (!img.complete) {
-
-            await new Promise((resolve, reject) => {
-
-                img.onload = resolve;
-
-                img.onerror = () => reject(
-                    new Error("Image could not load: " + img.src)
-                );
-
-            });
+        if (img.complete && img.naturalWidth > 0) {
+            return Promise.resolve();
         }
 
-        if (img.naturalWidth === 0) {
-            throw new Error(
-                "Image file not found: " + img.src
+        return new Promise((resolve, reject) => {
+
+            img.onload = resolve;
+
+            img.onerror = () => reject(
+                new Error("An estimate image could not be loaded. Check image file names.")
             );
-        }
-
-        if (img.decode) {
-            await img.decode();
-        }
-
+        });
     }));
 }
+
+
+
+
+
+// async function waitForImages(container) {
+
+//     const images = Array.from(
+//         container.querySelectorAll("img")
+//     );
+
+//     await Promise.all(images.map(async img => {
+
+//         if (!img.complete) {
+
+//             await new Promise((resolve, reject) => {
+
+//                 img.onload = resolve;
+
+//                 img.onerror = () => reject(
+//                     new Error("Image could not load: " + img.src)
+//                 );
+
+//             });
+//         }
+
+//         if (img.naturalWidth === 0) {
+//             throw new Error(
+//                 "Image file not found: " + img.src
+//             );
+//         }
+
+//         if (img.decode) {
+//             await img.decode();
+//         }
+
+//     }));
+// }
 
 
 
