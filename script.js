@@ -9,7 +9,7 @@ const planType = $("planType");
 // ===================================
 
 const COMPANY_LOGO = "./logo.png";
-const DEFAULT_PICTURE = "./new year offer markup.jpeg";
+const DEFAULT_PICTURE = "./new year offer 5 mrkup.jpeg";
 
 let optionalPhotos = [];
 
